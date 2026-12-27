@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27 18:38 UTC",
+ "updated": "2026-12-27 19:38 UTC",
  "items": [
   {
    "platform": "X",
@@ -135,6 +135,13 @@
    "postedAt": "2026-12-07T07:19:37.000Z"
   },
   {
+   "platform": "YouTube",
+   "author": "12_5tech",
+   "title": "DigitalOcean Free VPS Tutorial 2026 (Ubuntu Droplet + SSH Setup)",
+   "url": "https://www.youtube.com/watch?v=tnDwk0CIiU4",
+   "postedAt": "2026-12-07T00:40:17.000Z"
+  },
+  {
    "platform": "TikTok",
    "author": "yaohui777",
    "title": "Your paid VPS might actually lose to Oracle Cloud's Always Free tier (2 Arm cores, 12GB RAM, 200GB storage & 10TB monthly traffic for $0)! Save this before sign",
@@ -205,6 +212,13 @@
    "postedAt": "2026-11-24T05:59:52.000Z"
   },
   {
+   "platform": "YouTube",
+   "author": "12_5tech",
+   "title": "Free Windows RDP Using GitHub: Full Cloud PC Guide (No Credit Card)",
+   "url": "https://www.youtube.com/watch?v=sTjtqZbn9g0",
+   "postedAt": "2026-11-16T06:18:10.000Z"
+  },
+  {
    "platform": "TikTok",
    "author": "enghossamhashem",
    "title": "تقدر تحصل على VPS مجاني من Oracle Cloud وتشغل عليه مشاريعك وتتعلم DevOps وLinux وDocker! 🚀 في الفيديو هنعرف مواصفات السيرفر وإزاي تعمل حساب وتحصل عليه مجانًا. 🎯",
@@ -241,6 +255,13 @@
   },
   {
    "platform": "YouTube",
+   "author": "GatewaySolutions",
+   "title": "How to Create a Free RDP | Cloud PC Using GitHub  RDP Setup 2026",
+   "url": "https://www.youtube.com/watch?v=j60X9dhbJCw",
+   "postedAt": "2026-10-24T02:38:31.000Z"
+  },
+  {
+   "platform": "YouTube",
    "author": "entryescobar",
    "title": "5 FREE VPS Servers With No Credit Card (2026)",
    "url": "https://www.youtube.com/watch?v=9Ms9qaalRWg",
@@ -268,6 +289,13 @@
    "postedAt": "2026-10-09T12:47:36.000Z"
   },
   {
+   "platform": "YouTube",
+   "author": "ZeroDollarDev",
+   "title": "Get Up to 42 GB RAM Free VPS Lifetime: Oracle Cloud + Kotak 811 100% Fixed (2026)",
+   "url": "https://www.youtube.com/watch?v=df1UNt3lRX4",
+   "postedAt": "2026-10-09T08:44:14.000Z"
+  },
+  {
    "platform": "TikTok",
    "author": "techquestor",
    "title": "【免费服务器】14分钟搞定HyperPhp与AWS免费服务器搭建 | 14 Mins 2 Free Server Setup: AWS & HyperPhp Guide🤖 谁说搭建网站和云服务器一定要掏钱包？本期视频带你打破常识，手把手教你零成本、无需复杂门槛白嫖两大免费服务器——HyperPhp与AWS！只需14分钟",
@@ -287,6 +315,13 @@
    "title": "甲骨文永久免费 VPS 开出来了：两台服务器已经在运行，旁边就是 Always Free 标记，另有 ARM 合计 2 核 12G 免费额度。 从准备银行卡、注册账号、创建服务器到用 FinalShell 连上，完整教程在我的 YouTube 频道（主页有链接）。免费资源有额度和库存限制，开户以平台审核为准。 📌 完整",
    "url": "https://www.tiktok.com/@ugoearn/video/7689434810976193822",
    "postedAt": "2026-09-25T11:34:41.000Z"
+  },
+  {
+   "platform": "X",
+   "author": "dps",
+   "title": "I’ve seen a couple of posts about this so wanted to demystify. Today, every Muse user gets a free computer in the cloud. It's a real computer, and we’ve designe",
+   "url": "https://x.com/dps/status/2103161493722419334",
+   "postedAt": "2026-09-24T16:35:49.000Z"
   },
   {
    "platform": "TikTok",
@@ -325,6 +360,13 @@
   },
   {
    "platform": "YouTube",
+   "author": "tealovertech",
+   "title": "Lifetime Free RDP 2026 | Get 32GB RAM, US Server & 500MBPS Speed | No Credit Card Needed",
+   "url": "https://www.youtube.com/watch?v=vdSfJcFxvzs",
+   "postedAt": "2026-08-01T11:15:37.000Z"
+  },
+  {
+   "platform": "YouTube",
    "author": "CodingBoyz",
    "title": "Free Vps Cloud Shell VM Tutorial | FREE VMs (2026)",
    "url": "https://www.youtube.com/watch?v=LRixMxRoOYA",
@@ -359,6 +401,13 @@
    "postedAt": "2025-12-18T23:05:00.000Z"
   },
   {
+   "platform": "YouTube",
+   "author": "trickbyamit2115",
+   "title": "Free Cloud ( WINDOW RDP ) 16GB RAM | No Credit Card | Admin Access ✅",
+   "url": "https://www.youtube.com/watch?v=zlKBZnCeO5g",
+   "postedAt": "2025-11-30T10:30:42.000Z"
+  },
+  {
    "platform": "TikTok",
    "author": "techquestor",
    "title": "【两免费vps】免费创建IBM和谷歌VPS做VPN保姆级教程，不花一分钱 | Free IBM + Google VPS: Your VPN, Zero Cost 🚀🔥 还在为找不到免费VPS烦恼吗？本期超详细保姆教程，手把手教你申请谷歌云和IBM的永久免费云服务器，配置给力，新手也能轻松搞定！快来搭建你的第一个免费V",
@@ -366,60 +415,11 @@
    "postedAt": "2025-09-25T10:01:14.000Z"
   },
   {
-   "platform": "TikTok",
-   "author": "techquestor",
-   "title": "【免费VPS】新手也能5分钟搭建永久免费vps | Free VPS in 5 Mins — Newbies Set It Up Like a Pro 还在为服务器烦恼吗？本教程专为新手打造，用谷歌IDX和Cloudflare，光速解锁一台永久免费VPS！从此告别昂贵费用，快来白嫖谷歌的超级福利吧！ Still wor",
-   "url": "https://www.tiktok.com/@techquestor/video/7543647006019964178",
-   "postedAt": "2025-08-28T14:43:11.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "techquestor",
-   "title": "【免费VPS】新手也能10分钟学会用3xui在爪云上搭建免费VPS | 10-Min No-Sweat Hack—Spin Up a Free VPS on ClawCloud with 3xui 本期是保姆级视频教程，一步步带你用3xui在爪云(ClawCloud)上搭建专属的VPS。保姆喂饭，新手也能轻松拥有免费V",
-   "url": "https://www.tiktok.com/@techquestor/video/7537447243792633109",
-   "postedAt": "2025-08-11T21:45:28.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "techquestor",
-   "title": "【免费VPS】新手也能一次性搞定甲骨文云免费vps | Your Forever Free VPS One-Time Oracle Cloud Setup 终于有了自己的服务器！手把手教你申请永久免费的甲骨文云VPS，从零开始，丝滑流畅，新手也能轻松拥有自己的云主机。 Finally, your very own se",
-   "url": "https://www.tiktok.com/@techquestor/video/7532624657065839880",
-   "postedAt": "2025-07-29T21:50:54.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "it_connect.fr",
-   "title": "🚀💡 2 serveurs VPS gratuits à vie ? Oui, c’est possible ! Oracle Cloud propose une offre Free Tier qui te permet de lancer tes projets perso ou de dev sans rien ",
-   "url": "https://www.tiktok.com/@it_connect.fr/video/7502466958172982550",
-   "postedAt": "2025-05-12T16:30:00.000Z"
-  },
-  {
    "platform": "YouTube",
-   "author": "dmitrylambert",
-   "title": "How To Get A Free Cloud Server Forever?",
-   "url": "https://www.youtube.com/watch?v=1MIarVwoFlg",
-   "postedAt": "2025-03-02T09:12:36.000Z"
-  },
-  {
-   "platform": "YouTube",
-   "author": "pawnhoster",
-   "title": "I Found A Free VPS That No One Knows! (16GB RAM, 8 CPU)",
-   "url": "https://www.youtube.com/watch?v=sz4-c1vs0bo",
-   "postedAt": "2024-02-24T14:17:29.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "nsr.sa",
-   "title": "Free VPS from Oracle cloud for ever! #Cloud #Oracle #Free #Free_VPS #VPS #Server",
-   "url": "https://www.tiktok.com/@nsr.sa/video/7255800065111985409",
-   "postedAt": "2023-07-14T22:17:27.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "raksmartt",
-   "title": "Raksmart: Best Free Cloud Server Provider with Free Cloud Hosting and VPS Trials. Are you searching for a free cloud hosting provider? Look no further than Raks",
-   "url": "https://www.tiktok.com/@raksmartt/video/7229910350034996523",
-   "postedAt": "2023-05-06T03:48:02.000Z"
+   "author": "Michaelsdigitalworld",
+   "title": "Amazon FREE Cloud PC: Setup Free VPS with Remote Desktop on Phone & Computer",
+   "url": "https://www.youtube.com/watch?v=Htde_VWHlWQ",
+   "postedAt": "2025-09-02T13:21:43.000Z"
   }
  ]
 }
