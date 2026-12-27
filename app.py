@@ -113,11 +113,50 @@ class H(BaseHTTPRequestHandler):
             body = page.encode()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body); return
         c = rows()
-        when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(c["at"]))
-        items = "".join(
-            f"<li>{'✅' if r['ok'] else '❌'} {r['name']} — {r['detail']} · {r['ms']}ms<br><small>{r['url']}</small></li>"
-            for r in c["rows"])
-        html = f"<!doctype html><meta charset=utf-8><title>每日巡检</title><body style='font-family:sans-serif;max-width:640px;margin:40px auto;padding:0 16px'><h1>每日巡检</h1><p><a href='/bloggers'>博主资讯 X/TikTok/YouTube →</a></p><p>最近检查：{when}（每小时刷新一次缓存）</p><ul>{items}</ul></body>"
+        import html as _h
+        from datetime import datetime, timezone, timedelta
+        when = datetime.fromtimestamp(c["at"], timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
+        ok_n = sum(1 for r in c["rows"] if r["ok"])
+        cards = []
+        for r in c["rows"]:
+            cards.append(
+                "<article class='card'>"
+                "<div class='top'><span class='name'>" + _h.escape(str(r["name"])) + "</span>"
+                "<span class='badge " + ("ok" if r["ok"] else "bad") + "'>" + ("✅ 正常" if r["ok"] else "❌ 异常") + "</span></div>"
+                "<div class='meta'><span>状态码 <b>" + _h.escape(str(r["detail"])) + "</b></span>"
+                "<span>耗时 <b>" + str(r["ms"]) + " ms</b></span></div>"
+                "<a class='url' href='" + _h.escape(str(r["url"]), quote=True) + "' target='_blank' rel='noopener noreferrer'>" + _h.escape(str(r["url"])) + "</a></article>"
+            )
+        html = (
+            "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+            "<title>每日巡检</title><style>"
+            ":root{--bg:#f4f6fb;--card:#ffffff;--text:#16181d;--muted:#6b7280;--border:#e5e7eb;--link:#4f46e5}"
+            "@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--text:#e8eaf0;--muted:#9aa3b2;--border:#2a2f3a;--link:#a5b4fc}}"
+            "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}"
+            ".hero{background:linear-gradient(135deg,#0f766e,#2563eb 55%,#7c3aed);color:#fff;padding:44px 20px 36px;text-align:center}"
+            ".hero h1{margin:0 0 8px;font-size:34px;letter-spacing:2px}.hero p{margin:4px 0;opacity:.92;font-size:14px}"
+            ".hero a{display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;border-radius:999px;padding:8px 20px;font-size:14px;font-weight:600}"
+            ".wrap{max-width:760px;margin:0 auto;padding:18px 14px 8px}"
+            ".card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}"
+            ".top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}"
+            ".name{font-size:17px;font-weight:700;word-break:break-word}"
+            ".badge{margin-left:auto;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px;white-space:nowrap}"
+            ".badge.ok{background:#dcfce7;color:#166534}.badge.bad{background:#fee2e2;color:#991b1b}"
+            "@media (prefers-color-scheme:dark){.badge.ok{background:#14532d;color:#bbf7d0}.badge.bad{background:#7f1d1d;color:#fecaca}}"
+            ".meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:6px}.meta b{color:var(--text)}"
+            ".url{color:var(--link);text-decoration:none;font-size:13px;word-break:break-all}.url:hover{text-decoration:underline}"
+            "footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 16px 36px}"
+            "@media (max-width:480px){.hero{padding:32px 16px 26px}.hero h1{font-size:27px}.card{padding:14px}}"
+            "</style></head><body>"
+            "<header class='hero'><h1>每日巡检</h1>"
+            "<p>各目标站点可用性巡检 · 正常 " + str(ok_n) + " / " + str(len(c["rows"])) + "</p>"
+            "<p>最近检查：" + when + "（北京时间，每小时刷新一次缓存）</p>"
+            "<a href='/bloggers'>博主资讯 X/TikTok/YouTube →</a></header>"
+            "<main class='wrap'>" + "".join(cards) + "</main>"
+            "<footer>每日巡检 · 状态码小于 500 视为正常</footer>"
+            "</body></html>"
+        )
         body = html.encode()
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a):
