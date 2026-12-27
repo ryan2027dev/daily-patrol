@@ -1,6 +1,13 @@
 {
- "updated": "2026-12-27 16:38 UTC",
+ "updated": "2026-12-27 17:38 UTC",
  "items": [
+  {
+   "platform": "X",
+   "author": "achxvi",
+   "title": "Google Antigravity can now publish your app to a live .cloud.run URL with hosting, Firestore, and Google Sign-In. 787K views and 6,015 bookmarks. Who gets 10 fr",
+   "url": "https://x.com/achxvi/status/2137176854549168411",
+   "postedAt": "2026-12-27T13:20:43.000Z"
+  },
   {
    "platform": "X",
    "author": "jojeangsaing",
@@ -254,7 +261,7 @@
    "postedAt": "2026-10-09T15:41:52.000Z"
   },
   {
-    "platform": "YouTube",
+   "platform": "YouTube",
    "author": "wivrix",
    "title": "FREE Windows 11 VPS in Your Browser (No Credit Card, 8GB RAM)",
    "url": "https://www.youtube.com/watch?v=1TMgVFUCF5Y",
@@ -364,6 +371,13 @@
    "title": "【免费VPS】新手也能5分钟搭建永久免费vps | Free VPS in 5 Mins — Newbies Set It Up Like a Pro 还在为服务器烦恼吗？本教程专为新手打造，用谷歌IDX和Cloudflare，光速解锁一台永久免费VPS！从此告别昂贵费用，快来白嫖谷歌的超级福利吧！ Still wor",
    "url": "https://www.tiktok.com/@techquestor/video/7543647006019964178",
    "postedAt": "2025-08-28T14:43:11.000Z"
+  },
+  {
+   "platform": "TikTok",
+   "author": "techquestor",
+   "title": "【免费VPS】新手也能10分钟学会用3xui在爪云上搭建免费VPS | 10-Min No-Sweat Hack—Spin Up a Free VPS on ClawCloud with 3xui 本期是保姆级视频教程，一步步带你用3xui在爪云(ClawCloud)上搭建专属的VPS。保姆喂饭，新手也能轻松拥有免费V",
+   "url": "https://www.tiktok.com/@techquestor/video/7537447243792633109",
+   "postedAt": "2025-08-11T21:45:28.000Z"
   },
   {
    "platform": "TikTok",
