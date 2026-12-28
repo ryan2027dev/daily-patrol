@@ -1,9 +1,9 @@
 import json, os, time, urllib.request, urllib.error
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 TARGETS = [
-    ("Botkeep 收集器", "https://9usk2q.bot-keep.xyz/feed.json"),
-    ("Botkeep 简报", "https://9usk2q.bot-keep.xyz/briefing"),
+    ("ZopCloud 简报", "https://daily-patrol.zopcloud.zop.dev/briefing"),
+    ("ZopCloud 博主资讯", "https://daily-patrol.zopcloud.zop.dev/bloggers"),
     ("CFnew 面板", "https://cfnew.xy.kg/"),
     ("Hax 免费VPS", "https://hax.co.id/"),
     ("vyce 免费VPS", "https://vyce.cloud/"),
@@ -31,132 +31,162 @@ def rows():
         cache["at"] = time.time()
     return cache
 
+
+# --- 每日简报（2026-12-29 从 Botkeep 挪来，纯标准库，适配 ZopCloud 小规格）---
+import urllib.parse, datetime as _dt
+_bcache = {"at": 0, "items": [], "errors": []}
+_KW = ["free","skill","claude","agent","mcp","vps","gpu","credit","tier","open source","hosting","cloud"]
+def _bscore(t, bonus=0):
+    t=t.lower(); return sum(2 for k in _KW if k in t)+bonus
+def _bfetch(url):
+    req=urllib.request.Request(url, headers={"User-Agent":"daily-patrol-briefing/1.0"})
+    return urllib.request.urlopen(req, timeout=12).read()
+def briefing_items():
+    if time.time()-_bcache["at"] < 3600 and _bcache["items"]:
+        return _bcache
+    items, errors, seen = [], [], set()
+    since=int((_dt.datetime.now(_dt.timezone.utc)-_dt.timedelta(days=2)).timestamp())
+    for q in ["Claude skills","agent skills","free tier AI","free VPS","free GPU"]:
+        try:
+            url=f"https://hn.algolia.com/api/v1/search_by_date?tags=story&hitsPerPage=10&numericFilters=created_at_i>{since}&query={urllib.parse.quote(q)}"
+            for hit in json.loads(_bfetch(url)).get("hits",[]):
+                link=hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID')}"
+                if link in seen: continue
+                seen.add(link)
+                items.append({"source":"Hacker News","title":hit.get("title") or "","url":link,"score":_bscore(hit.get("title") or "", min(hit.get("points",0)//20,5)),"points":hit.get("points",0)})
+        except Exception as e: errors.append(f"HN {q}: {type(e).__name__}")
+    gsince=(_dt.datetime.now(_dt.timezone.utc)-_dt.timedelta(days=14)).strftime("%Y-%m-%d")
+    for q in ["claude skills","agent skills","free tier cloud","mcp server"]:
+        try:
+            url=f"https://api.github.com/search/repositories?q={urllib.parse.quote(q+f' pushed:>{gsince}')}&sort=updated&order=desc&per_page=10"
+            for repo in json.loads(_bfetch(url)).get("items",[]):
+                link=repo.get("html_url")
+                if not link or link in seen: continue
+                seen.add(link)
+                title=f"{repo.get('full_name')}: {repo.get('description') or ''}".strip()
+                items.append({"source":"GitHub","title":title,"url":link,"score":_bscore(title, min(repo.get("stargazers_count",0)//50,5)),"points":repo.get("stargazers_count",0)})
+        except Exception as e: errors.append(f"GitHub {q}: {type(e).__name__}")
+    items.sort(key=lambda i:i["score"], reverse=True)
+    if items:
+        _bcache.update({"at":time.time(),"items":items[:30],"errors":errors})
+    else:
+        _bcache["errors"]=errors
+    return _bcache
+
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/health":
             body = b"ok"
             self.send_response(200); self.send_header("Content-Type", "text/plain"); self.end_headers(); self.wfile.write(body); return
+        if self.path == "/briefing":
+            import html as _h, datetime
+            b = briefing_items()
+            when = datetime.datetime.fromtimestamp(b["at"], datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M") if b["at"] else "—"
+            cards = "".join(
+                f"<article class='card'><div class='meta'><span class='badge score'>{i['score']}分</span><span>{_h.escape(i['source'])}</span><span>{i['points']}</span></div>"
+                f"<a class='t' href='{_h.escape(i['url'], quote=True)}' target='_blank' rel='noopener'>{_h.escape(i['title'])}</a></article>"
+                for i in b["items"]) or "<article class='card'>本轮没抓到内容，稍后刷新。</article>"
+            html = f"""<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>每日简报</title><style>
+:root{{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mut:#5c6a7a;--line:#e3e8ef;--acc:#0b6e4f;--acc2:#0b57d0}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#0f141a;--card:#171f29;--ink:#eef3f8;--mut:#9fb0c1;--line:#263241;--acc:#3ecf9a}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}}
+.wrap{{max-width:820px;margin:0 auto;padding:22px 14px 50px}}
+.hero{{background:linear-gradient(135deg,#0b6e4f,#0b57d0);color:#fff;border-radius:18px;padding:26px 24px;margin-bottom:16px}}
+.hero h1{{margin:0 0 6px;font-size:28px}}.hero p{{margin:0;opacity:.95;font-size:14px}}.hero a{{color:#fff;font-weight:700}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;overflow-wrap:anywhere}}
+.meta{{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px;margin-bottom:6px}}
+.badge.score{{background:var(--acc2);color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:1px 9px}}
+a.t{{color:var(--ink);font-weight:600;text-decoration:none}}a.t:hover{{color:var(--acc)}}
+footer{{color:var(--mut);font-size:13px;margin-top:24px}}</style></head><body><div class=wrap>
+<header class=hero><h1>每日简报</h1><p>HN + GitHub 每小时刷一次，按相关度排序。最近刷取：{when}（北京时间）· 共 {len(b['items'])} 条<br><a href='/bloggers'>博主资讯 →</a> · <a href='/'>每日巡检 →</a></p></header>
+{cards}
+<footer>公益分享 · 自动抓取排序，领取前以官网规则为准，要绑卡/手机号的不要交。</footer>
+</div></body></html>"""
+            body = html.encode()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body); return
         if self.path == "/bloggers":
-            import html as _h
-            from datetime import datetime, timezone, timedelta
             try:
                 req = urllib.request.Request("https://raw.githubusercontent.com/ryan2027dev/daily-patrol/main/bloggers.json", headers={"User-Agent": "daily-patrol/1.0"})
                 data = json.loads(urllib.request.urlopen(req, timeout=10).read().decode())
             except Exception as e:
-                data = {"updated": "", "items": [{"platform": "", "author": "", "title": f"load error {type(e).__name__}", "url": "", "postedAt": ""}]}
-            raw = data.get("items", []) if isinstance(data, dict) else []
-            raw = sorted([i for i in raw if isinstance(i, dict)], key=lambda i: str(i.get("postedAt", "")), reverse=True)
-            today = datetime.now(timezone(timedelta(hours=8))).date()
-            colors = {"X": "#000000", "TikTok": "#fe2c55", "YouTube": "#ff0000"}
-            cards = []
-            for i in raw:
-                plat = str(i.get("platform", "") or "未知")
-                author = str(i.get("author", "") or "")
-                title = str(i.get("title", "") or "(无标题)")
-                url = str(i.get("url", "") or "#")
-                posted = str(i.get("postedAt", "") or "")
-                mmdd, rel = posted[5:10], ""
+                data = {"updated": "", "items": []}
+            import html as _h, datetime
+            items_data = sorted(data.get("items", []), key=lambda i: i.get("postedAt",""), reverse=True)
+            now = datetime.datetime.now(datetime.timezone.utc)
+            def age(ts):
                 try:
-                    d = datetime.strptime(posted[:10], "%Y-%m-%d").date()
-                    mmdd = d.strftime("%m-%d")
-                    n = (today - d).days
-                    rel = "今天" if n <= 0 else "昨天" if n == 1 else f"{n}天前"
+                    d = datetime.datetime.fromisoformat(ts.replace("Z","+00:00"))
+                    days = (now-d).days
+                    return "今天" if days==0 else ("昨天" if days==1 else f"{days}天前"), d.strftime("%m-%d")
                 except Exception:
-                    pass
-                cards.append(
-                    "<article class='card' data-p='" + _h.escape(plat, quote=True) + "'>"
-                    "<div class='meta'><span class='badge' style='background:" + colors.get(plat, "#666666") + "'>" + _h.escape(plat) + "</span>"
-                    "<span class='author'>@" + _h.escape(author) + "</span>"
-                    "<span class='date'>" + _h.escape(mmdd) + ((" · " + rel) if rel else "") + "</span></div>"
-                    "<a class='title' href='" + _h.escape(url, quote=True) + "' target='_blank' rel='noopener noreferrer'>" + _h.escape(title) + "</a></article>"
-                )
-            updated = _h.escape(str(data.get("updated", "") if isinstance(data, dict) else ""))
-            page = (
-                "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
-                "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                "<title>博主资讯 · X/TikTok/YouTube</title><style>"
-                ":root{--bg:#f4f6fb;--card:#ffffff;--text:#16181d;--muted:#6b7280;--border:#e5e7eb;--btn:#ffffff}"
-                "@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--text:#e8eaf0;--muted:#9aa3b2;--border:#2a2f3a;--btn:#1a1d24}}"
-                "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}"
-                ".hero{background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#ec4899);color:#fff;padding:44px 20px 36px;text-align:center}"
-                ".hero h1{margin:0 0 8px;font-size:34px;letter-spacing:2px}.hero p{margin:4px 0;opacity:.92;font-size:14px}"
-                ".wrap{max-width:760px;margin:0 auto;padding:18px 14px 8px}"
-                ".filter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:4px 0 18px}"
-                ".filter button{border:1px solid var(--border);background:var(--btn);color:var(--text);border-radius:999px;padding:7px 18px;font-size:14px;cursor:pointer}"
-                ".filter button.active{background:#4f46e5;border-color:#4f46e5;color:#fff;font-weight:600}"
-                ".card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}"
-                ".meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:13px}"
-                ".badge{color:#fff;border-radius:6px;padding:2px 9px;font-weight:700;font-size:12px}"
-                ".author{font-weight:600;word-break:break-all}.date{color:var(--muted);margin-left:auto;white-space:nowrap}"
-                ".title{color:var(--text);text-decoration:none;font-size:16px;word-break:break-word;overflow-wrap:anywhere}"
-                ".title:hover{color:#6366f1;text-decoration:underline}"
-                ".empty{text-align:center;color:var(--muted);padding:40px 0}"
-                "footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 16px 36px}"
-                "@media (max-width:480px){.hero{padding:32px 16px 26px}.hero h1{font-size:27px}.card{padding:14px}}"
-                "</style></head><body>"
-                "<header class='hero'><h1>博主资讯</h1>"
-                "<p>X / TikTok / YouTube 博主动态聚合</p>"
-                "<p>每小时刷一次 · 最近刷取：" + (updated or "未知") + " · 共 " + str(len(raw)) + " 条</p></header>"
-                "<main class='wrap'><nav class='filter'>"
-                "<button type='button' class='active' data-f='all'>全部</button>"
-                "<button type='button' data-f='X'>X</button>"
-                "<button type='button' data-f='TikTok'>TikTok</button>"
-                "<button type='button' data-f='YouTube'>YouTube</button></nav>"
-                + ("".join(cards) if cards else "<p class='empty'>暂无内容，请稍后再来看看。</p>")
-                + "</main><footer>公益分享 · 内容来自公开平台，仅供学习交流，版权归原作者所有；如有侵权，请联系删除。</footer>"
-                "<script>document.querySelectorAll('.filter button').forEach(function(b){b.addEventListener('click',function(){"
-                "document.querySelectorAll('.filter button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');"
-                "var f=b.getAttribute('data-f');document.querySelectorAll('.card').forEach(function(c){"
-                "c.style.display=(f==='all'||c.getAttribute('data-p')===f)?'':'none';});});});</script>"
-                "</body></html>"
-            )
-            body = page.encode()
+                    return "", ""
+            cards=""
+            for i in items_data:
+                a,md = age(i.get("postedAt",""))
+                plat=_h.escape(i.get("platform",""))
+                cards += f"<article class='card' data-p='{plat}'><div class='meta'><span class='badge {plat}'>{plat}</span><span>@{_h.escape(i.get('author',''))}</span><span>{md} · {a}</span></div><a class='t' href='{_h.escape(i.get('url',''))}' target='_blank' rel='noopener'>{_h.escape(i.get('title',''))}</a></article>"
+            upd=_h.escape(data.get("updated",""))
+            html = f"""<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>博主资讯 · 免费资源</title><style>
+:root{{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mut:#5c6a7a;--line:#e3e8ef;--acc:#0b6e4f}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#0f141a;--card:#171f29;--ink:#eef3f8;--mut:#9fb0c1;--line:#263241;--acc:#3ecf9a}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}}
+.wrap{{max-width:860px;margin:0 auto;padding:26px 16px 50px}}
+.hero{{background:linear-gradient(135deg,#0b6e4f,#0b57d0);color:#fff;border-radius:18px;padding:26px 24px}}
+.hero h1{{margin:0 0 6px;font-size:28px}}.hero p{{margin:0;opacity:.94;font-size:14px}}
+.filters{{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}}
+.filters button{{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 16px;cursor:pointer;font-size:14px}}
+.filters button.on{{background:var(--acc);color:#fff;border-color:var(--acc)}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}}
+.meta{{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:13px;margin-bottom:5px;flex-wrap:wrap}}
+.badge{{font-weight:700;font-size:12px;border-radius:6px;padding:1px 8px;background:#e8eef5;color:#33475e}}
+.badge.X{{background:#111;color:#fff}}.badge.TikTok{{background:#fe2c55;color:#fff}}.badge.YouTube{{background:#c00;color:#fff}}
+a.t{{color:var(--ink);text-decoration:none;font-weight:600}}a.t:hover{{color:var(--acc)}}
+footer{{color:var(--mut);font-size:13px;margin-top:26px}}
+</style></head><body><div class=wrap>
+<header class=hero><h1>博主资讯</h1><p>X / TikTok / YouTube 上分享免费云电脑、VPS、托管的新帖，每小时刷一次，按发布时间排序。最近刷取：{upd}（UTC）· 共 {len(items_data)} 条</p></header>
+<div class=filters><button class=on onclick="f(this,'')">全部</button><button onclick="f(this,'X')">X</button><button onclick="f(this,'TikTok')">TikTok</button><button onclick="f(this,'YouTube')">YouTube</button></div>
+{cards}
+<footer>公益分享 · 帖子内容为博主原话，领取前以官网规则为准，要绑卡/手机号的不要交。</footer>
+</div><script>function f(b,p){{document.querySelectorAll('.filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.card').forEach(c=>c.style.display=(!p||c.dataset.p===p)?'':'none')}}</script></body></html>"""
+            body = html.encode()
             self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body); return
         c = rows()
-        import html as _h
-        from datetime import datetime, timezone, timedelta
-        when = datetime.fromtimestamp(c["at"], timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
-        ok_n = sum(1 for r in c["rows"] if r["ok"])
-        cards = []
-        for r in c["rows"]:
-            cards.append(
-                "<article class='card'>"
-                "<div class='top'><span class='name'>" + _h.escape(str(r["name"])) + "</span>"
-                "<span class='badge " + ("ok" if r["ok"] else "bad") + "'>" + ("✅ 正常" if r["ok"] else "❌ 异常") + "</span></div>"
-                "<div class='meta'><span>状态码 <b>" + _h.escape(str(r["detail"])) + "</b></span>"
-                "<span>耗时 <b>" + str(r["ms"]) + " ms</b></span></div>"
-                "<a class='url' href='" + _h.escape(str(r["url"]), quote=True) + "' target='_blank' rel='noopener noreferrer'>" + _h.escape(str(r["url"])) + "</a></article>"
-            )
-        html = (
-            "<!doctype html><html lang='zh-CN'><head><meta charset='utf-8'>"
-            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            "<title>每日巡检</title><style>"
-            ":root{--bg:#f4f6fb;--card:#ffffff;--text:#16181d;--muted:#6b7280;--border:#e5e7eb;--link:#4f46e5}"
-            "@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--text:#e8eaf0;--muted:#9aa3b2;--border:#2a2f3a;--link:#a5b4fc}}"
-            "*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.6}"
-            ".hero{background:linear-gradient(135deg,#0f766e,#2563eb 55%,#7c3aed);color:#fff;padding:44px 20px 36px;text-align:center}"
-            ".hero h1{margin:0 0 8px;font-size:34px;letter-spacing:2px}.hero p{margin:4px 0;opacity:.92;font-size:14px}"
-            ".hero a{display:inline-block;margin-top:14px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.45);color:#fff;text-decoration:none;border-radius:999px;padding:8px 20px;font-size:14px;font-weight:600}"
-            ".wrap{max-width:760px;margin:0 auto;padding:18px 14px 8px}"
-            ".card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin:0 0 14px;box-shadow:0 1px 4px rgba(0,0,0,.05)}"
-            ".top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}"
-            ".name{font-size:17px;font-weight:700;word-break:break-word}"
-            ".badge{margin-left:auto;border-radius:999px;padding:2px 12px;font-weight:700;font-size:13px;white-space:nowrap}"
-            ".badge.ok{background:#dcfce7;color:#166534}.badge.bad{background:#fee2e2;color:#991b1b}"
-            "@media (prefers-color-scheme:dark){.badge.ok{background:#14532d;color:#bbf7d0}.badge.bad{background:#7f1d1d;color:#fecaca}}"
-            ".meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:6px}.meta b{color:var(--text)}"
-            ".url{color:var(--link);text-decoration:none;font-size:13px;word-break:break-all}.url:hover{text-decoration:underline}"
-            "footer{text-align:center;color:var(--muted);font-size:13px;padding:22px 16px 36px}"
-            "@media (max-width:480px){.hero{padding:32px 16px 26px}.hero h1{font-size:27px}.card{padding:14px}}"
-            "</style></head><body>"
-            "<header class='hero'><h1>每日巡检</h1>"
-            "<p>各目标站点可用性巡检 · 正常 " + str(ok_n) + " / " + str(len(c["rows"])) + "</p>"
-            "<p>最近检查：" + when + "（北京时间，每小时刷新一次缓存）</p>"
-            "<a href='/bloggers'>博主资讯 X/TikTok/YouTube →</a></header>"
-            "<main class='wrap'>" + "".join(cards) + "</main>"
-            "<footer>每日巡检 · 状态码小于 500 视为正常</footer>"
-            "</body></html>"
-        )
+        import html as _h, datetime
+        when = datetime.datetime.fromtimestamp(c["at"], datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M") if c["at"] else "—"
+        cards = "".join(
+            f"<article class='card'><div class='meta'>"
+            f"<span class='badge {'ok' if r['ok'] else 'down'}'>{'正常' if r['ok'] else '异常'}</span>"
+            f"<span>{_h.escape(str(r['detail']))} · {r['ms']}ms</span></div>"
+            f"<a class='t' href='{_h.escape(r['url'], quote=True)}' target='_blank' rel='noopener'>{_h.escape(r['name'])}</a>"
+            f"<div style='color:var(--mut);font-size:13px;overflow-wrap:anywhere'>{_h.escape(r['url'])}</div></article>"
+            for r in c["rows"])
+        html = f"""<!doctype html><html lang=zh-CN><head><meta charset=utf-8>
+<meta name=viewport content='width=device-width,initial-scale=1'><title>每日巡检</title>
+<style>
+:root{{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mut:#5c6a7a;--line:#e3e8ef;--acc:#0b6e4f;--acc2:#0b57d0}}
+@media(prefers-color-scheme:dark){{:root{{--bg:#0f141a;--card:#171f29;--ink:#eef3f8;--mut:#9fb0c1;--line:#263241;--acc:#3ecf9a}}}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}}
+.wrap{{max-width:820px;margin:0 auto;padding:22px 14px 50px}}
+.hero{{background:linear-gradient(135deg,#0b6e4f,#0b57d0);color:#fff;border-radius:18px;padding:26px 24px;margin-bottom:16px}}
+.hero h1{{margin:0 0 6px;font-size:28px;line-height:1.3}}.hero p{{margin:0;opacity:.95;font-size:14px;line-height:1.6}}
+.hero a{{color:#fff;font-weight:700}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;overflow-wrap:anywhere}}
+.meta{{display:flex;gap:8px;align-items:center;color:var(--mut);font-size:13px;margin-bottom:6px;flex-wrap:wrap}}
+.badge{{font-weight:700;font-size:12px;border-radius:6px;padding:1px 9px;background:#e8eef5;color:#33475e;white-space:nowrap}}
+.badge.ok{{background:#0b6e4f;color:#fff}}.badge.down{{background:#c0392b;color:#fff}}.badge.score{{background:var(--acc2);color:#fff}}
+a{{color:var(--acc2);text-decoration:none}}a:hover{{text-decoration:underline}}
+a.t{{color:var(--ink);font-weight:600;font-size:16px;line-height:1.55}}
+footer{{color:var(--mut);font-size:13px;margin-top:24px}}
+details{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:16px}}
+summary{{cursor:pointer;font-weight:600}}
+pre{{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:var(--mut)}}
+</style></head><body><div class=wrap>
+<header class=hero><h1>每日巡检</h1>
+<p>最近检查：{when}（北京时间，每小时刷新一次缓存）<br>
+<a href='/briefing'>每日简报 →</a> · <a href='/bloggers'>博主资讯 X / TikTok / YouTube →</a></p></header>
+{cards}
+<footer>公益分享 · 状态为自动探测结果，以各站实际页面为准。</footer>
+</div></body></html>"""
         body = html.encode()
         self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body)
     def log_message(self, *a):
@@ -164,4 +194,4 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8000"))
-    HTTPServer(("0.0.0.0", port), H).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()
