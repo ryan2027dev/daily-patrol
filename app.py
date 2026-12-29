@@ -34,13 +34,42 @@ def rows():
 
 # --- 每日简报（2026-12-29 从 Botkeep 挪来，纯标准库，适配 ZopCloud 小规格）---
 import urllib.parse, datetime as _dt
-_bcache = {"at": 0, "items": [], "errors": []}
+_bcache = {"at": 0, "items": [], "errors": [], "ai": False}
 _KW = ["free","skill","claude","agent","mcp","vps","gpu","credit","tier","open source","hosting","cloud"]
 def _bscore(t, bonus=0):
     t=t.lower(); return sum(2 for k in _KW if k in t)+bonus
 def _bfetch(url):
     req=urllib.request.Request(url, headers={"User-Agent":"daily-patrol-briefing/1.0"})
     return urllib.request.urlopen(req, timeout=12).read()
+
+def ai_score(items):
+    """用 AMD Token Factory 模型给简报条目打分排序；没 Key 或失败就保留关键词分。"""
+    key = os.environ.get("RADEON_API_KEY","").strip()
+    if not key or not items:
+        return items, False
+    titles = "\n".join(f"{i+1}. [{it['source']}] {it['title'][:160]}" for i,it in enumerate(items[:30]))
+    prompt = ("你是资讯编辑。下面是今天抓到的条目，按对独立开发者/找免费资源的人的价值打分，"
+              "只输出 JSON 数组，每项 {\"i\":序号,\"s\":0到100的分数,\"why\":\"一句话中文理由\"}，不要其他文字。\n" + titles)
+    body = json.dumps({"model": os.environ.get("RADEON_MODEL","DeepSeek-V4.1-Flash"),
+                       "messages":[{"role":"user","content":prompt}],
+                       "max_tokens":1500,"temperature":0.2}).encode()
+    try:
+        req = urllib.request.Request("https://developer.amd.com.cn/radeon/api/v1/chat/completions",
+            data=body, headers={"Authorization":f"Bearer {key}","Content-Type":"application/json","User-Agent":"daily-patrol-briefing/1.0"})
+        resp = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+        text = resp["choices"][0]["message"]["content"]
+        m = __import__("re").search(r"\[.*\]", text, __import__("re").S)
+        scores = json.loads(m.group(0)) if m else []
+        for sc in scores:
+            idx = int(sc.get("i",0))-1
+            if 0 <= idx < len(items):
+                items[idx]["score"] = int(sc.get("s", items[idx]["score"]))
+                items[idx]["why"] = str(sc.get("why",""))[:80]
+        items.sort(key=lambda i:i["score"], reverse=True)
+        return items, True
+    except Exception:
+        return items, False
+
 def briefing_items():
     if time.time()-_bcache["at"] < 3600 and _bcache["items"]:
         return _bcache
@@ -67,8 +96,9 @@ def briefing_items():
                 items.append({"source":"GitHub","title":title,"url":link,"score":_bscore(title, min(repo.get("stargazers_count",0)//50,5)),"points":repo.get("stargazers_count",0)})
         except Exception as e: errors.append(f"GitHub {q}: {type(e).__name__}")
     items.sort(key=lambda i:i["score"], reverse=True)
+    items, ai_ok = ai_score(items[:30])
     if items:
-        _bcache.update({"at":time.time(),"items":items[:30],"errors":errors})
+        _bcache.update({"at":time.time(),"items":items[:30],"errors":errors,"ai":ai_ok})
     else:
         _bcache["errors"]=errors
     return _bcache
@@ -84,7 +114,9 @@ class H(BaseHTTPRequestHandler):
             when = datetime.datetime.fromtimestamp(b["at"], datetime.timezone(datetime.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M") if b["at"] else "—"
             cards = "".join(
                 f"<article class='card'><div class='meta'><span class='badge score'>{i['score']}分</span><span>{_h.escape(i['source'])}</span><span>{i['points']}</span></div>"
-                f"<a class='t' href='{_h.escape(i['url'], quote=True)}' target='_blank' rel='noopener'>{_h.escape(i['title'])}</a></article>"
+                f"<a class='t' href='{_h.escape(i['url'], quote=True)}' target='_blank' rel='noopener'>{_h.escape(i['title'])}</a>"
+                + (f"<div style='color:var(--mut);font-size:14px;margin-top:4px'>{_h.escape(i.get('why',''))}</div>" if i.get('why') else "")
+                + "</article>"
                 for i in b["items"]) or "<article class='card'>本轮没抓到内容，稍后刷新。</article>"
             html = f"""<!doctype html><html lang=zh-CN><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>每日简报</title><style>
 :root{{--bg:#f6f7f9;--card:#fff;--ink:#17202b;--mut:#5c6a7a;--line:#e3e8ef;--acc:#0b6e4f;--acc2:#0b57d0}}
@@ -98,7 +130,7 @@ class H(BaseHTTPRequestHandler):
 .badge.score{{background:var(--acc2);color:#fff;font-weight:700;font-size:12px;border-radius:6px;padding:1px 9px}}
 a.t{{color:var(--ink);font-weight:600;text-decoration:none}}a.t:hover{{color:var(--acc)}}
 footer{{color:var(--mut);font-size:13px;margin-top:24px}}</style></head><body><div class=wrap>
-<header class=hero><h1>每日简报</h1><p>HN + GitHub 每小时刷一次，按相关度排序。最近刷取：{when}（北京时间）· 共 {len(b['items'])} 条<br><a href='/bloggers'>博主资讯 →</a> · <a href='/'>每日巡检 →</a></p></header>
+<header class=hero><h1>每日简报</h1><p>HN + GitHub 每小时刷一次，AMD Token Factory 模型 AI 打分排序（无 Key 时关键词排序）。最近刷取：{when}（北京时间）· 共 {len(b['items'])} 条<br><a href='/bloggers'>博主资讯 →</a> · <a href='/'>每日巡检 →</a></p></header>
 {cards}
 <footer>公益分享 · 自动抓取排序，领取前以官网规则为准，要绑卡/手机号的不要交。</footer>
 </div></body></html>"""
