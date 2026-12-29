@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 02:38 UTC",
+ "updated": "2026-12-29 04:26 UTC",
  "items": [
   {
    "platform": "X",
@@ -241,6 +241,13 @@
   },
   {
    "platform": "TikTok",
+   "author": "inficheesy",
+   "title": "VPN 太贵、机场又怕跑路？其实一年不到 20 美元就能自己搭独享节点！手把手零基础演示：买海外 VPS → FinalShell 连接 → 装 3X-UI 面板开 BBR → 搞定 Reality 和带域名 TLS 节点，连被墙怎么解决、新手避坑细节一次讲透，小白也能一遍学会👇 #自建节点 #VPS教程 #3XUI ",
+   "url": "https://www.tiktok.com/@inficheesy/video/7715104140824710421",
+   "postedAt": "2026-12-03T15:44:27.000Z"
+  },
+  {
+   "platform": "TikTok",
    "author": "yaohui777",
    "title": "Your paid VPS might actually lose to Oracle Cloud's Always Free tier (2 Arm cores, 12GB RAM, 200GB storage & 10TB monthly traffic for $0)! Save this before sign",
    "url": "https://www.tiktok.com/@yaohui777/video/7715080162353761550",
@@ -413,13 +420,6 @@
    "title": "Free 16GB RAM Cloud PC With Just a GitHub Account (No Credit Card) 2026",
    "url": "https://www.youtube.com/watch?v=9LUzX-YSAHM",
    "postedAt": "2026-10-15T19:24:08.000Z"
-  },
-  {
-   "platform": "TikTok",
-   "author": "gg.vid.is.the",
-   "title": "#fyp #foryoupage #discord #discordserver #fortheboys",
-   "url": "https://www.tiktok.com/@gg.vid.is.the/video/7695400214814936333",
-   "postedAt": "2026-10-11T13:23:56.000Z"
   }
  ]
 }
