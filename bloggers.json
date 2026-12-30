@@ -1,6 +1,27 @@
 {
- "updated": "2026-12-30 01:26 UTC",
+ "updated": "2026-12-30 06:57 UTC",
  "items": [
+  {
+   "platform": "官网",
+   "author": "deutschecloud.de",
+   "title": "Deutsche Cloud 免费档：1核2GB机器每月100小时+5GB存储+500分钟CI，免卡",
+   "url": "https://www.deutschecloud.de/en/pricing/",
+   "postedAt": "2026-12-30T06:57:00.000Z"
+  },
+  {
+   "platform": "官网",
+   "author": "extraorbital.dev",
+   "title": "ExtraOrbital 免注册免费云资源：Mongo/Redis/S3+$5 AI额度，免卡",
+   "url": "https://extraorbital.dev",
+   "postedAt": "2026-12-30T03:38:00.000Z"
+  },
+  {
+   "platform": "官网",
+   "author": "a6api.ai",
+   "title": "A6API 邮箱注册每天领1000万免费token",
+   "url": "https://a6api.ai",
+   "postedAt": "2026-12-30T03:13:00.000Z"
+  },
   {
    "platform": "TikTok",
    "author": "anibal.linux",
