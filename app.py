@@ -74,6 +74,33 @@ def briefing_items():
     if time.time()-_bcache["at"] < 3600 and _bcache["items"]:
         return _bcache
     items, errors, seen = [], [], set()
+    SOURCE=os.environ.get("SOURCE","hn").lower()
+    if SOURCE in ("producthunt","v2ex","github"):
+        try:
+            if SOURCE=="producthunt":
+                import xml.etree.ElementTree as ET
+                root=ET.fromstring(_bfetch("https://www.producthunt.com/feed"))
+                ns={"a":"http://www.w3.org/2005/Atom"}
+                for e in root.findall("a:entry",ns)[:30]:
+                    t=e.findtext("a:title","",ns); link=e.find("a:link",ns).get("href")
+                    items.append({"source":"Product Hunt","title":t,"url":link,"score":_bscore(t,3),"points":0})
+            elif SOURCE=="v2ex":
+                for it in json.loads(_bfetch("https://www.v2ex.com/api/topics/hot.json"))[:30]:
+                    t=it.get("title",""); items.append({"source":"V2EX","title":t,"url":it.get("url",""),"score":_bscore(t,2),"points":it.get("replies",0)})
+            else:
+                gsince=(_dt.datetime.now(_dt.timezone.utc)-_dt.timedelta(days=7)).strftime("%Y-%m-%d")
+                for q in ["free tier","agent skills","mcp server","free hosting"]:
+                    url=f"https://api.github.com/search/repositories?q={urllib.parse.quote(q+f' pushed:>{gsince}')}&sort=stars&order=desc&per_page=10"
+                    for repo in json.loads(_bfetch(url)).get("items",[]):
+                        link=repo.get("html_url")
+                        if link in seen: continue
+                        seen.add(link); title=f"{repo.get('full_name')}: {repo.get('description') or ''}".strip()
+                        items.append({"source":"GitHub","title":title,"url":link,"score":_bscore(title,min(repo.get("stargazers_count",0)//50,5)),"points":repo.get("stargazers_count",0)})
+        except Exception as ex: errors.append(f"{SOURCE}: {type(ex).__name__}")
+        items.sort(key=lambda i:i["score"],reverse=True)
+        if items: _bcache.update({"at":time.time(),"items":items[:30],"errors":errors,"ai":False})
+        else: _bcache["errors"]=errors
+        return _bcache
     since=int((_dt.datetime.now(_dt.timezone.utc)-_dt.timedelta(days=2)).timestamp())
     for q in ["Claude skills","agent skills","free tier AI","free VPS","free GPU"]:
         try:
