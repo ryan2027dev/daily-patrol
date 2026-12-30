@@ -132,9 +132,9 @@ def briefing_items():
 
 class H(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/health":
-            body = b"ok"
-            self.send_response(200); self.send_header("Content-Type", "text/plain"); self.end_headers(); self.wfile.write(body); return
+        if self.path in ("/", "/radar", "/health") and os.environ.get("RADAR_HTML"):
+            body = os.environ["RADAR_HTML"].encode()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.end_headers(); self.wfile.write(body); return
         if self.path == "/briefing":
             import html as _h, datetime
             b = briefing_items()
