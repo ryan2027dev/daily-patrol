@@ -1,6 +1,83 @@
 {
- "updated": "2026-12-31 01:50 UTC",
+ "updated": "2026-12-31 02:32 UTC",
  "items": [
+  {
+   "platform": "技能",
+   "author": "cursor/plugins pstack",
+   "title": "【技能】pstack 工程方法：两修复同卡一门槛先攻前提、纠错先修架构再加文档、验证技能定期查漂移；整包不装只学方法",
+   "url": "https://github.com/cursor/plugins",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "Grok University",
+   "title": "【技能】Grok University：每 agent 写四行 Brief 加 Never 禁区行、安静 routine 缺源报失败不拿旧数、新 routine 观察3次再信任",
+   "url": "https://learn.grok.com/",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "Obscura",
+   "title": "【技能】Obscura 普通版已装实测：Rust 无头浏览器抓公开页正文/截图/PDF，作 Lightpanda 备选；stealth 反检测版不用",
+   "url": "https://github.com/h4ckf0r0day/obscura",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "Kitesurf",
+   "title": "【技能】Kitesurf 已实测：Cloudflare 远程浏览器免注册抓 HTML/截图/PDF，作只读兜底；过不了真人验证",
+   "url": "https://kitesurf.dev/",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "stickman-video-director",
+   "title": "【技能】stickman-video-director：双引擎分工（一致性走代码复用素材）、20秒带音频样片门批了才全量；视频叫停只存档",
+   "url": "https://github.com/doorlessai/stickman-video-director",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "cf-borrowed-exit",
+   "title": "【技能】cf-borrowed-exit：出口验收五字段（204/打码出口/ASN/hosting标记/住宅分类）、标签带时效、手机实测才算交付；无许可证只学验收不部署",
+   "url": "https://github.com/free-dam-man/cf-borrowed-exit",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "EdgeSSH",
+   "title": "【技能】EdgeSSH：首次 SSH 先核 host key 指纹再发凭据、不可信预览与管理界面分 Origin、编辑保存核 mtime；凭据托管不部署只学纪律",
+   "url": "https://github.com/aozorae/EdgeSSH",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "markitdown",
+   "title": "【技能】markitdown 已装实测：微软文档转 Markdown，PDF/Word/PPT 批量入库保标题表格；最小 extras 隔离装、插件默认关",
+   "url": "https://github.com/microsoft/markitdown",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "magic-scraper",
+   "title": "【技能】magic-scraper：字段溯源（记来源）、覆盖率门（缺字段进复核）、run_id 断点续采加 checksum；整包绕验证链不装只学方法",
+   "url": "https://github.com/Abomination81/magic-scraper",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "colab-mcp",
+   "title": "【技能】colab-mcp：动态工具解锁、Cell-ID 闭环跑 notebook、接入前核本地 client 与 runtime；形态对不上暂不装",
+   "url": "https://github.com/googlecolab/colab-mcp",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
+  {
+   "platform": "技能",
+   "author": "awesome-muse-skills",
+   "title": "【技能】awesome-muse-skills：第三方技能固定快照不自动跟随、刷新前过安全扫描、诚实兼容标签；只当候选目录逐个核",
+   "url": "https://github.com/aicodedecode/awesome-muse-skills",
+   "postedAt": "2026-12-31T02:32:00.000Z"
+  },
   {
    "platform": "官网",
    "author": "quietrobot.ai",
